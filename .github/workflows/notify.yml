@@ -1,0 +1,29 @@
+name: Tell devices about a new issue
+on:
+  push:
+    branches: [main]
+    paths: [docs/index.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: notify
+  cancel-in-progress: true
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait until the new issue is live
+        run: |
+          for i in $(seq 1 80); do
+            if curl -fsS "https://doopydoop364.github.io/the-308/index.json?n=$i$RANDOM" | cmp -s - docs/index.json; then echo live; exit 0; fi
+            sleep 8
+          done
+          echo "The site did not update in time"; exit 1
+      - name: Send
+        env:
+          PUSH_PHONE: ${{ secrets.PUSH_PHONE }}
+          PUSH_DESKTOP: ${{ secrets.PUSH_DESKTOP }}
+        run: node tools/notify.mjs
