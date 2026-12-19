@@ -23,5 +23,5 @@ else if(cmd==='add'){const [kind,date,dir]=a;if(!/^week(day|end)$/.test(kind)||!
  const keep={weekday:5,weekend:3};ix.issues=Object.keys(keep).flatMap(k=>ix.issues.filter(i=>i.kind===k).sort((x,y)=>y.date.localeCompare(x.date)).slice(0,keep[k]));
  const used=new Set(ix.issues.flatMap(i=>Object.values(i.files).map(f=>f.h+'.bin')));for(const f of fs.readdirSync(path.join(site,'data')))if(!used.has(f))fs.unlinkSync(path.join(site,'data',f));
  write(ix);console.log('added',id,Object.keys(files).length,'files')}
-else if(cmd==='stamp'){const h=createHash('sha256');for(const f of['index.html','app.css','app.js','manifest.webmanifest'])h.update(fs.readFileSync(path.join(site,f)));const v=h.digest('hex').slice(0,10),f=path.join(site,'sw.js');fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(/shell-[\w]+'/,`shell-${v}'`));console.log('version',v)}
+else if(cmd==='stamp'){const h=createHash('sha256');for(const f of['index.html','app.css','app.js','core.js','manifest.webmanifest'])h.update(fs.readFileSync(path.join(site,f)));const v=h.digest('hex').slice(0,10),f=path.join(site,'sw.js');fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(/shell-[\w]+'/,`shell-${v}'`));console.log('version',v)}
 else throw Error('init, add or stamp');

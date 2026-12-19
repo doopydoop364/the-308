@@ -9,9 +9,13 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="app.css"></head>
 <body>
-<header><label class="pick"><span class="vh">Edition</span><select id="issues"></select></label><button id="status" type="button" aria-live="polite"></button></header>
+<header><label class="pick"><span class="vh">Edition</span><select id="issues"></select></label><span class="r"><button id="status" type="button" aria-live="polite"></button><button id="auto" type="button" aria-label="Automatic saving"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/></svg></button></span></header>
 <main><iframe id="paper" title="Newspaper" allow="autoplay; fullscreen" hidden></iframe>
 <section id="empty" hidden><h1 id="eh"></h1><p id="ep"></p>
 <form id="unlock" hidden><label for="code">Unlock code</label><input id="code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Unlock</button><p id="uerr" role="alert"></p></form></section></main>
 <nav><button data-k="weekday" type="button">The 3:08</button><button data-k="weekend" type="button">Weekend</button><button id="video" type="button" hidden>Video</button></nav>
-<script src="app.js"></script></body></html>
+<dialog id="adlg" aria-labelledby="ah"><h2 id="ah">Save papers automatically</h2><p id="ap"></p><button id="aon" type="button" class="go" hidden>Turn on</button>
+<div id="acode" hidden><label for="code2">Setup code (keep it private)</label><textarea id="code2" readonly rows="3"></textarea><button id="acopy" type="button" class="go">Copy code</button>
+<ol><li>Open <a id="slink" target="_blank" rel="noopener">GitHub’s new secret page</a>.</li><li>For Name, type <b id="sname"></b>.</li><li>For Secret, paste the code. Then press Add secret.</li></ol></div>
+<p id="amsg" role="status"></p><form method="dialog"><button>Close</button></form></dialog>
+<script src="core.js"></script><script src="app.js"></script></body></html>
