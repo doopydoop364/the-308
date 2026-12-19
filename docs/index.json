@@ -1,0 +1,61 @@
+{
+ "v": 1,
+ "pub": "FpuoWWJJhkD6pU33Mz3d_YM10W5YWkp0B3yesdBsLh4.d7MpU5e0O1y3NR1QGNVhIwXR4IUiyEoV3trNcj0s28I",
+ "check": "BAmuTVd793BDccOm//u8bi4MHtQuwhIc6KuYp4jzZfVucuw0YvmcjbX+qFGw3WoIJp27+IdnHscvLZdYaKudbd8vEl/lSaNeQh/fv/e7cxtL+meMgwhkQYBObey3GOkZ",
+ "issues": [
+  {
+   "id": "2026-12-18-weekday",
+   "kind": "weekday",
+   "date": "2026-12-18",
+   "files": {
+    "index.html": {
+     "h": "1ebef810d3d7d1124e9f4904",
+     "t": "text/html; charset=utf-8",
+     "n": 47267
+    },
+    "video/audio/music.mp3": {
+     "h": "56da937576527616c02b0cbc",
+     "t": "audio/mpeg",
+     "n": 568886
+    },
+    "video/audio/voice.mp3": {
+     "h": "64b0fb717285617220e47e64",
+     "t": "audio/mpeg",
+     "n": 568886
+    },
+    "video/index.html": {
+     "h": "5981f15dd2ff3aa03362fc71",
+     "t": "text/html; charset=utf-8",
+     "n": 49758
+    }
+   }
+  },
+  {
+   "id": "2026-12-19-weekend",
+   "kind": "weekend",
+   "date": "2026-12-19",
+   "files": {
+    "index.html": {
+     "h": "e525a221b23123b4b0eec5e2",
+     "t": "text/html; charset=utf-8",
+     "n": 594240
+    },
+    "video/audio/music.mp3": {
+     "h": "ed515b0dcb0f14c60e50ebba",
+     "t": "audio/mpeg",
+     "n": 1057480
+    },
+    "video/audio/voice.mp3": {
+     "h": "4e6c33201850766e7f6f5a90",
+     "t": "audio/mpeg",
+     "n": 1057480
+    },
+    "video/index.html": {
+     "h": "cbab5892222acc98f4be5250",
+     "t": "text/html; charset=utf-8",
+     "n": 120060
+    }
+   }
+  }
+ ]
+}
