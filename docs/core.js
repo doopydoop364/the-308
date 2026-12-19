@@ -19,7 +19,7 @@ async function unseal(key,buf,aad){buf=new Uint8Array(buf);
 /* Small changes so a saved page behaves inside the app. */
 const SHIM=id=>`<style>.bar select{-webkit-appearance:none;appearance:none;min-width:0;flex:0 1 auto}.bar button{white-space:nowrap;flex:none;padding:0 7px!important}</style><script>(()=>{const P=${JSON.stringify(id+':')},S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;
 S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
-addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="http"]');if(a){a.target='_blank';a.rel='noopener noreferrer'}},true);
+addEventListener('click',e=>{const v=e.target.closest&&e.target.closest('.fvid a');if(v){e.preventDefault();e.stopPropagation();parent.postMessage('video','*');return}const a=e.target.closest&&e.target.closest('a[href^="http"]');if(a){a.target='_blank';a.rel='noopener noreferrer'}},true);
 for(const t of['pointerdown','scroll','keydown'])addEventListener(t,()=>{try{parent.postMessage('touched','*')}catch{}},{capture:true,passive:true});
 addEventListener('DOMContentLoaded',()=>{for(const i of['fb','lt']){const f=document.getElementById(i);if(!f)continue;const p=document.createElement('p');p.style.cssText='color:#6B6A63';p.textContent='Feedback can\\u2019t be sent from the offline app. Open this paper in Claude to send it.';f.replaceWith(p)}})})()<\/script>`;
 const prep=(id,html)=>/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+SHIM(id)):SHIM(id)+html;

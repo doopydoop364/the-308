@@ -1,6 +1,6 @@
 /* Keeps the app and every saved issue working with no connection. */
 importScripts('core.js');
-const SHELL='shell-3e17201769', FILES=['./','app.css','app.js','core.js','manifest.webmanifest','weekend.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const SHELL='shell-6f4c2d6717', FILES=['./','app.css','app.js','core.js','manifest.webmanifest','weekend.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 const SCOPE=BASE;
 self.addEventListener('install',e=>e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('shell-')&&n!==SHELL).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));

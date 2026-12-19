@@ -52,7 +52,7 @@ $('aon').onclick=async()=>{try{if(await Notification.requestPermission()!=='gran
 $('acopy').onclick=async()=>{try{await navigator.clipboard.writeText($('code2').value);$('amsg').textContent='Copied.'}catch{$('code2').select();$('amsg').textContent='Select the code and copy it.'}};
 
 /* ---- events ---- */
-addEventListener('message',e=>{if(e.data==='touched'&&e.origin===location.origin)touched=true});
+addEventListener('message',e=>{if(e.origin!==location.origin)return;if(e.data==='touched')touched=true;if(e.data==='video'&&cur&&hasVideo(cur))show(cur,'video')});
 $('issues').onchange=e=>{touched=true;show(lib[e.target.value])};
 $('video').onclick=()=>show(cur,view==='video'?'page':'video');
 for(const b of document.querySelectorAll('nav [data-k]'))b.onclick=()=>{touched=true;const i=list(b.dataset.k)[0];if(i&&!(cur?.kind===b.dataset.k&&view==='page'&&cur.id===i.id))show(i)};
