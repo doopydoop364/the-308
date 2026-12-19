@@ -29,33 +29,6 @@
      "n": 49758
     }
    }
-  },
-  {
-   "id": "2026-12-19-weekend",
-   "kind": "weekend",
-   "date": "2026-12-19",
-   "files": {
-    "index.html": {
-     "h": "e525a221b23123b4b0eec5e2",
-     "t": "text/html; charset=utf-8",
-     "n": 594240
-    },
-    "video/audio/music.mp3": {
-     "h": "ed515b0dcb0f14c60e50ebba",
-     "t": "audio/mpeg",
-     "n": 1057480
-    },
-    "video/audio/voice.mp3": {
-     "h": "4e6c33201850766e7f6f5a90",
-     "t": "audio/mpeg",
-     "n": 1057480
-    },
-    "video/index.html": {
-     "h": "cbab5892222acc98f4be5250",
-     "t": "text/html; charset=utf-8",
-     "n": 120060
-    }
-   }
   }
  ]
 }
