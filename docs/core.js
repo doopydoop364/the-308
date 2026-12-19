@@ -30,10 +30,13 @@ async function keep(id,path,type,buf){const c=await caches.open('issues');let bo
 async function pull(url,ms){const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(ms)});if(!r.ok)throw Error('HTTP '+r.status);return r}
 const getIndex=async()=>(await pull('index.json',12000)).json();
 /* on.step(text), on.page(issue, changed, isNew), on.video(issue), on.hold() = id to keep even if it has aged out */
+// A code can open one paper or both: the key for each is checked separately.
+async function matchCode(text,ix){const parts=text.trim().split('.').filter(Boolean),got={};if(!parts.length)return null;
+ for(const p of parts){let hit=false;for(const k of Object.keys(KINDS))try{await unseal(await readerKey(p,ix.keys[k].pub),b64(ix.keys[k].check),'check');got[k]=p;hit=true}catch{}if(!hit)return null}return got}
 async function download(on={}){const code=await kv.get('key');if(!code)return null;const lib=await kv.get('lib',{});
- const ix=await getIndex(),key=await readerKey(code,ix.pub);
- const want=Object.keys(KINDS).flatMap(k=>ix.issues.filter(i=>i.kind===k).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,KEEP[k])).sort((a,b)=>b.date.localeCompare(a.date)).map(w=>({...w,have:{...(lib[w.id]?.have)}}));
- const file=async(i,p)=>{const f=i.files[p];for(let n=0;;n++)try{await keep(i.id,p,f.t,await unseal(key,await(await pull('data/'+f.h+'.bin',90000)).arrayBuffer(),i.id+'/'+p));i.have[p]=f.h;return}
+ const ix=await getIndex(),key={};for(const k in code)key[k]=await readerKey(code[k],ix.keys[k].pub);
+ const want=Object.keys(code).flatMap(k=>ix.issues.filter(i=>i.kind===k).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,KEEP[k])).sort((a,b)=>b.date.localeCompare(a.date)).map(w=>({...w,have:{...(lib[w.id]?.have)}}));
+ const file=async(i,p)=>{const f=i.files[p];for(let n=0;;n++)try{await keep(i.id,p,f.t,await unseal(key[i.kind],await(await pull('data/'+f.h+'.bin',90000)).arrayBuffer(),i.id+'/'+p));i.have[p]=f.h;return}
   catch(e){if(n>=2||!navigator.onLine)throw e;await new Promise(r=>setTimeout(r,800*2**n))}};
  // Reading comes first: every paper's text downloads before any video.
  for(const pages of[true,false])for(const i of want){const todo=Object.keys(i.files).filter(p=>isPage(p)===pages&&!saved(i,p)),isNew=!lib[i.id];

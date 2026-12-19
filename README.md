@@ -2,7 +2,7 @@
 
 An offline reader that works as an installed app on a phone or computer. The app is in `docs/`.
 
-Issues in `docs/data/` are encrypted. `docs/index.json` holds only dates, file sizes and a public key, so adding an issue never needs the unlock code.
+Issues in `docs/data/` are encrypted. `docs/index.json` holds only dates, file sizes and public keys, so adding an issue never needs an unlock code.
 
 Add an issue (Node 20+):
 

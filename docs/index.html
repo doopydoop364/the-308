@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="The 3:08"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<script>if(new URLSearchParams(location.search).has('weekend')){document.title='The 3:08 Weekend';document.querySelector('meta[name="apple-mobile-web-app-title"]').content='3:08 Weekend';
+// iPhones keep the whole link, code included, only when there is no manifest.
+const m=document.querySelector('link[rel=manifest]');if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))m.remove();else m.href='weekend.webmanifest'}</script>
 <link rel="stylesheet" href="app.css"></head>
 <body>
 <header><label class="pick"><span class="vh">Edition</span><select id="issues"></select></label><span class="r"><button id="status" type="button" aria-live="polite"></button><button id="auto" type="button" aria-label="Automatic saving"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/></svg></button></span></header>

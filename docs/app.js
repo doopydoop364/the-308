@@ -1,12 +1,13 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const local={get(k,d){try{return JSON.parse(localStorage.getItem('app:'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('app:'+k,JSON.stringify(v))}catch{}}};
-let lib={}, hasKey=false, cur=null, view='page', touched=false, busy=false, note='', seen=local.get('seen',{}), stale=false;
+let lib={}, keys=null, hasKey=false, cur=null, view='page', touched=false, busy=false, note='', seen=local.get('seen',{}), stale=false;
 const list=k=>Object.values(lib).filter(i=>!k||i.kind===k).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
 const hasVideo=i=>!!i.files['video/index.html'], full=i=>Object.keys(i.files).every(p=>saved(i,p));
 const nice=d=>new Date(d+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
 
-function paint(){const k=cur?.kind||'weekday';
+function paint(){const k=cur?.kind||'weekday', both=!!(keys?.weekday&&keys?.weekend);
+ document.querySelectorAll('nav [data-k]').forEach(b=>b.hidden=!both);$('auto').hidden=!keys?.weekday;
  for(const b of document.querySelectorAll('nav [data-k]'))b.setAttribute('aria-pressed',b.dataset.k===k);
  $('issues').replaceChildren(...list(k).map(i=>new Option(nice(i.date),i.id,false,i.id===cur?.id)));
  $('issues').hidden=!cur;$('video').hidden=!(cur&&cur.kind==='weekend'&&hasVideo(cur));$('video').textContent=view==='video'?'Paper':'Video';
@@ -16,7 +17,7 @@ function paint(){const k=cur?.kind||'weekday';
  else if(busy)s.textContent=note||'Checking…';
  else if(cur)s.textContent=note||(full(cur)?'Saved offline':'Video not saved');
  else s.textContent=note;
- document.querySelector('nav').hidden=document.querySelector('header').hidden=!cur&&!hasKey;
+ document.querySelector('header').hidden=!cur&&!hasKey;document.querySelector('nav').hidden=!hasKey||(!both&&$('video').hidden);
  $('paper').hidden=!cur;$('empty').hidden=!!cur;if(cur)return;
  $('unlock').hidden=hasKey;$('eh').textContent=hasKey?'No papers saved yet':'Unlock your papers';
  $('ep').textContent=hasKey?'Connect to the internet and they will download here.':'Paste the code once on each device. After that the app opens straight to the latest issue.'}
@@ -56,13 +57,17 @@ $('issues').onchange=e=>{touched=true;show(lib[e.target.value])};
 $('video').onclick=()=>show(cur,view==='video'?'page':'video');
 for(const b of document.querySelectorAll('nav [data-k]'))b.onclick=()=>{touched=true;const i=list(b.dataset.k)[0];if(i&&!(cur?.kind===b.dataset.k&&view==='page'&&cur.id===i.id))show(i)};
 $('status').onclick=e=>{const d=e.currentTarget.dataset.do;if(d==='new')show(list(cur.kind)[0]);else if(d==='reload')show(cur,view);else sync()};
-$('unlock').onsubmit=async e=>{e.preventDefault();const v=$('code').value.trim();$('uerr').textContent='';
+async function unlock(v){$('uerr').textContent='';
  let ix;try{ix=await getIndex()}catch{$('uerr').textContent='Can’t connect. Unlocking needs the internet the first time.';return}
- try{await unseal(await readerKey(v,ix.pub),b64(ix.check),'check')}catch{$('uerr').textContent='That code doesn’t match. Copy the whole code and try again.';return}
- await kv.set('key',v);hasKey=true;$('code').value='';navigator.storage?.persist?.();paint();sync()};
+ const got=await matchCode(v,ix);if(!got){$('uerr').textContent='That code doesn’t match. Copy the whole code and try again.';return}
+ await kv.set('key',got);keys=got;hasKey=true;$('code').value='';navigator.storage?.persist?.();paint();sync()}
+$('unlock').onsubmit=e=>{e.preventDefault();unlock($('code').value)};
 addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 setInterval(()=>{if(!document.hidden||matchMedia('(min-width:800px)').matches)sync()},10*60*1000);
 (async()=>{
  if(!('serviceWorker'in navigator)){$('empty').hidden=false;$('eh').textContent='This browser can’t save papers';$('ep').textContent='Use Safari on iPhone, or Chrome, Edge or Brave on a computer, with private browsing off.';return}
  navigator.serviceWorker.onmessage=async e=>{if(e.data==='saved'){lib=await kv.get('lib',{});const n=list()[0];if(cur&&lib[cur.id])cur=lib[cur.id];if(n&&(!cur||(!touched&&n.date>cur.date)))show(n);else paint()}};
- lib=await kv.get('lib',{});hasKey=!!await kv.get('key');paint();await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;const n=list()[0];if(n)show(n);sync()})();
+ lib=await kv.get('lib',{});keys=await kv.get('key');hasKey=!!keys;paint();await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;const n=list()[0];if(n)show(n);
+ // A family link carries its code after the #, which browsers never send to the website.
+ const m=/^#code=([\w.-]+)$/.exec(location.hash);if(m&&!hasKey)await unlock(m[1]);else sync();
+ if(m&&!ios)history.replaceState(null,'',location.pathname+location.search)})();
