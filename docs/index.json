@@ -12,6 +12,33 @@
  },
  "issues": [
   {
+   "id": "2026-12-22-weekday",
+   "kind": "weekday",
+   "date": "2026-12-22",
+   "files": {
+    "index.html": {
+     "h": "94437d2184f9a183abe328fe",
+     "t": "text/html; charset=utf-8",
+     "n": 48292
+    },
+    "video/audio/music.mp3": {
+     "h": "0e5af1258024f0a6b1df48e2",
+     "t": "audio/mpeg",
+     "n": 582679
+    },
+    "video/audio/voice.mp3": {
+     "h": "0e571a0f32efabc37fa42108",
+     "t": "audio/mpeg",
+     "n": 582679
+    },
+    "video/index.html": {
+     "h": "44c4b8203ad4f36700792e1c",
+     "t": "text/html; charset=utf-8",
+     "n": 49185
+    }
+   }
+  },
+  {
    "id": "2026-12-18-weekday",
    "kind": "weekday",
    "date": "2026-12-18",
