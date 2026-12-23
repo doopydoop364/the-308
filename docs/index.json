@@ -12,6 +12,18 @@
  },
  "issues": [
   {
+   "id": "2026-12-23-weekday",
+   "kind": "weekday",
+   "date": "2026-12-23",
+   "files": {
+    "index.html": {
+     "h": "389f46a1f48e2cb4f3d55f12",
+     "t": "text/html; charset=utf-8",
+     "n": 47102
+    }
+   }
+  },
+  {
    "id": "2026-12-22-weekday",
    "kind": "weekday",
    "date": "2026-12-22",
