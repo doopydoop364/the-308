@@ -17,9 +17,24 @@
    "date": "2026-12-23",
    "files": {
     "index.html": {
-     "h": "389f46a1f48e2cb4f3d55f12",
+     "h": "527e69c45d9f8a0d3b0fd97d",
      "t": "text/html; charset=utf-8",
-     "n": 47102
+     "n": 47430
+    },
+    "video/audio/music.mp3": {
+     "h": "5f0b5d9a1b975a8f9930b2ac",
+     "t": "audio/mpeg",
+     "n": 581007
+    },
+    "video/audio/voice.mp3": {
+     "h": "beb44d2316d056c077cd4312",
+     "t": "audio/mpeg",
+     "n": 581007
+    },
+    "video/index.html": {
+     "h": "29d22196f9206e2b569439cb",
+     "t": "text/html; charset=utf-8",
+     "n": 48864
     }
    }
   },
