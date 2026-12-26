@@ -147,6 +147,18 @@
    }
   },
   {
+   "id": "2026-12-26-weekend",
+   "kind": "weekend",
+   "date": "2026-12-26",
+   "files": {
+    "index.html": {
+     "h": "5aced23abfa14bda3cedd03d",
+     "t": "text/html; charset=utf-8",
+     "n": 922042
+    }
+   }
+  },
+  {
    "id": "2026-12-19-weekend",
    "kind": "weekend",
    "date": "2026-12-19",
