@@ -6,8 +6,8 @@ workers_dev = true
 [[d1_databases]]
 binding = "DB"
 database_name = "the-308-letters"
-database_id = "SET-WHEN-CREATED"
+database_id = "5b96b3b7-f9bf-4d22-95be-65d86f0ed0de"
 
 [vars]
-WEEKDAY_KEY_SHA256 = "SET-WHEN-CREATED"
-WEEKEND_KEY_SHA256 = "SET-WHEN-CREATED"
+WEEKDAY_KEY_SHA256 = "eb3408297afb49d7ccc804cbe0119ba8bc43a968ea092f77de8a906e6eecdc4c"
+WEEKEND_KEY_SHA256 = "31a98398f8f12132303101806d099c57a36371b2c9edd7104b8ab3a2fb7d35b3"
