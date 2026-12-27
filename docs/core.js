@@ -17,11 +17,30 @@ async function unseal(key,buf,aad){buf=new Uint8Array(buf);
  return crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(65,77),additionalData:te.encode(aad)},k,buf.slice(77))}
 
 /* Small changes so a saved page behaves inside the app. */
-const SHIM=id=>`<style>.bar select{-webkit-appearance:none;appearance:none;min-width:0;flex:0 1 auto}.bar button{white-space:nowrap;flex:none;padding:0 7px!important}</style><script>(()=>{const P=${JSON.stringify(id+':')},S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;
+// SV changes whenever SHIM changes, so papers saved with an older one are prepared again.
+const SV=2;
+// Feedback and letters forms: in the app they open Mail with the note filled in, addressed from the
+// paper's sealed settings (never stored in the public files). Mail also holds it until there is signal.
+const SHIM=id=>{const kind=id.replace(/^\d{4}-\d\d-\d\d-/,''),date=id.slice(0,10);return `<style>.bar select{-webkit-appearance:none;appearance:none;min-width:0;flex:0 1 auto}.bar button{white-space:nowrap;flex:none;padding:0 7px!important}</style><script>(()=>{const P=${JSON.stringify(id+':')},S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;
 S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 addEventListener('click',e=>{const v=e.target.closest&&e.target.closest('.fvid a');if(v){e.preventDefault();e.stopPropagation();parent.postMessage('video','*');return}const a=e.target.closest&&e.target.closest('a[href^="http"]');if(a){a.target='_blank';a.rel='noopener noreferrer'}},true);
 for(const t of['pointerdown','scroll','keydown'])addEventListener(t,()=>{try{parent.postMessage('touched','*')}catch{}},{capture:true,passive:true});
-addEventListener('DOMContentLoaded',()=>{for(const i of['fb','lt']){const f=document.getElementById(i);if(!f)continue;const p=document.createElement('p');p.style.cssText='color:#6B6A63';p.textContent='Feedback can\\u2019t be sent from the offline app. Open this paper in Claude to send it.';f.replaceWith(p)}})})()<\/script>`;
+const K=${JSON.stringify(kind)},D=${JSON.stringify(date)},N=${JSON.stringify(kind==='weekend'?'The 3:08 Weekend':'The 3:08')};let to=null;
+const ld=()=>{try{const q=indexedDB.open('the308',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{try{const g=q.result.transaction('kv').objectStore('kv').get('cfg');g.onsuccess=()=>{const m=((g.result||{})[K]||{}).mail;to=/^[^\\s@<>?&]+@[^\\s@<>?&]+$/.test(m||'')?m:null;q.result.close()}}catch{q.result.close()}}}catch{}};ld();
+const txt=n=>n?[...n.childNodes].filter(c=>c.nodeType===3).map(c=>c.textContent).join(' ').replace(/\\s+/g,' ').trim():'';
+addEventListener('submit',e=>{const f=e.target;if(!f||(f.id!=='fb'&&f.id!=='lt'))return;e.preventDefault();e.stopImmediatePropagation();
+ const st=f.querySelector('[role=status]'),say=(t,c)=>{if(st){st.style.color=c||'#6B6A63';st.textContent=t}},out=[];
+ for(const el of f.elements){const ty=(el.type||'').toLowerCase();if(el.tagName==='FIELDSET'||el.tagName==='BUTTON'||ty==='submit'||ty==='button')continue;
+  if((ty==='radio'||ty==='checkbox')&&!el.checked)continue;const fs=el.closest('fieldset'),lg=fs&&fs.querySelector('legend');
+  let v=el.tagName==='SELECT'?(el.options[el.selectedIndex]||{}).text:el.value,lab;v=String(v||'').trim();if(!v)continue;
+  if(ty==='radio'||ty==='checkbox'){lab=lg?lg.textContent.trim():el.name;v=(el.closest('label')||{}).textContent||v}
+  else lab=txt(el.closest('label'))||(lg&&lg.textContent.trim())||el.placeholder||el.name||el.id;
+  out.push(lab+': '+String(v).trim())}
+ if(!out.length)return say('Nothing to send yet.');
+ if(!to){ld();return say('This paper needs a quick update first. Open the app once with signal, then try again.','#B3261E')}
+ const sub=N+' feedback, '+D,body='Sent from The 3:08 app ('+N+', '+D+').\\n\\n'+out.join('\\n')+'\\n';
+ say('Mail is opening with your note. Tap Send there. With no signal, Mail sends it once you are back online.','#1F6B3A');
+ const u='mailto:'+to+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);try{top.location.href=u}catch{location.href=u}},true)})()<\/script>`};
 const prep=(id,html)=>/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+SHIM(id)):SHIM(id)+html;
 async function keep(id,path,type,buf){const c=await caches.open('issues');let body=buf;
  if(path==='index.html')body=te.encode(prep(id,new TextDecoder().decode(buf)));
@@ -29,20 +48,23 @@ async function keep(id,path,type,buf){const c=await caches.open('issues');let bo
 
 async function pull(url,ms){const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(ms)});if(!r.ok)throw Error('HTTP '+r.status);return r}
 const getIndex=async()=>(await pull('index.json',12000)).json();
-/* on.step(text), on.page(issue, changed, isNew), on.video(issue), on.hold() = id to keep even if it has aged out */
+/* on.step(text), on.page(issue, changed, isNew, reprepared), on.video(issue), on.hold() = id to keep even if it has aged out */
 // A code can open one paper or both: the key for each is checked separately.
 async function matchCode(text,ix){const parts=text.trim().split('.').filter(Boolean),got={};if(!parts.length)return null;
  for(const p of parts){let hit=false;for(const k of Object.keys(KINDS))try{await unseal(await readerKey(p,ix.keys[k].pub),b64(ix.keys[k].check),'check');got[k]=p;hit=true}catch{}if(!hit)return null}return got}
+// Small sealed settings per paper (the feedback address). Failing here never stops a download.
+async function settings(ix,key){try{const cfg={};for(const k in key){const c=ix.cfg?.[k];if(c)cfg[k]=JSON.parse(new TextDecoder().decode(await unseal(key[k],await(await pull('data/'+c.h+'.bin',20000)).arrayBuffer(),'cfg/'+k)))}await kv.set('cfg',cfg)}catch(e){console.warn('settings',e)}}
 async function download(on={}){const code=await kv.get('key');if(!code)return null;const lib=await kv.get('lib',{});
  const ix=await getIndex(),key={};for(const k in code)key[k]=await readerKey(code[k],ix.keys[k].pub);
- const want=Object.keys(code).flatMap(k=>ix.issues.filter(i=>i.kind===k).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,KEEP[k])).sort((a,b)=>b.date.localeCompare(a.date)).map(w=>({...w,have:{...(lib[w.id]?.have)}}));
+ const want=Object.keys(code).flatMap(k=>ix.issues.filter(i=>i.kind===k).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,KEEP[k])).sort((a,b)=>b.date.localeCompare(a.date)).map(w=>{const o=lib[w.id],have={...(o?.have)},re=!!o&&o.sv!==SV&&have['index.html']===w.files['index.html']?.h;if(o?.sv!==SV)delete have['index.html'];return{...w,have,re}});
+ await settings(ix,key);
  const file=async(i,p)=>{const f=i.files[p];for(let n=0;;n++)try{await keep(i.id,p,f.t,await unseal(key[i.kind],await(await pull('data/'+f.h+'.bin',90000)).arrayBuffer(),i.id+'/'+p));i.have[p]=f.h;return}
   catch(e){if(n>=2||!navigator.onLine)throw e;await new Promise(r=>setTimeout(r,800*2**n))}};
  // Reading comes first: every paper's text downloads before any video.
  for(const pages of[true,false])for(const i of want){const todo=Object.keys(i.files).filter(p=>isPage(p)===pages&&!saved(i,p)),isNew=!lib[i.id];
   if(todo.length)on.step?.(pages?i:null);
   for(const p of todo){await file(i,p);if(!pages)await kv.set('lib',lib)}
-  if(pages){lib[i.id]=i;await kv.set('lib',lib);on.page?.(i,todo.length>0,isNew)}else if(todo.length)on.video?.(i)}
+  if(pages){const re=i.re&&todo.length===1;delete i.re;i.sv=SV;lib[i.id]=i;await kv.set('lib',lib);on.page?.(i,todo.length>0&&!re,isNew,re)}else if(todo.length)on.video?.(i)}
  const c=await caches.open('issues'),hold=on.hold?.();
  for(const id of Object.keys(lib))if(!want.some(w=>w.id===id)&&id!==hold){delete lib[id];for(const r of await c.keys())if(r.url.startsWith(issueURL(id,'')))await c.delete(r)}
  await kv.set('lib',lib);return lib}

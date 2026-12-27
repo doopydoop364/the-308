@@ -10,3 +10,10 @@ Add an issue (Node 20+):
 
 Use `weekday` or `weekend`. The folder needs an `index.html`, and can have `video/index.html`, `video/audio/voice.mp3` and `video/audio/music.mp3`. Then commit and push.
 After changing the app's own files, run `node tools/pack.mjs stamp docs`.
+
+Feedback and letters: in the app, the forms open Mail with the note filled in. The address comes from each paper's sealed settings, so it is never in the public files:
+
+    node tools/pack.mjs config docs weekday settings.json   # settings.json: {"mail": "name@example.com"}
+    node tools/pack.mjs config docs weekend settings.json
+
+Keep settings.json outside the repository.

@@ -2,6 +2,7 @@
 //   node tools/pack.mjs init <site> <private-code-file>      makes the unlock codes (once)
 //   node tools/pack.mjs add  <site> <weekday|weekend> <YYYY-MM-DD> <folder>
 //   node tools/pack.mjs stamp <site>                         after changing app files
+//   node tools/pack.mjs config <site> <weekday|weekend> <file.json>   seals that paper's small settings (the feedback address)
 // "add" needs only the public key in index.json, so whatever runs it never holds the unlock code.
 import fs from 'node:fs';import path from 'node:path';import {webcrypto as C,createHash} from 'node:crypto';
 const [,,cmd,site,...a]=process.argv,te=new TextEncoder(),EC={name:'ECDH',namedCurve:'P-256'},ixf=path.join(site||'','index.json');
@@ -22,7 +23,11 @@ else if(cmd==='add'){const [kind,date,dir]=a;if(!/^week(day|end)$/.test(kind)||!
   if(!fs.existsSync(out))fs.writeFileSync(out,await seal(ix.keys[kind].pub,buf,id+'/'+p));files[p]={h,t,n:buf.length}}
  ix.issues=ix.issues.filter(i=>i.id!==id).concat({id,kind,date,files});
  const keep={weekday:5,weekend:3};ix.issues=Object.keys(keep).flatMap(k=>ix.issues.filter(i=>i.kind===k).sort((x,y)=>y.date.localeCompare(x.date)).slice(0,keep[k]));
- const used=new Set(ix.issues.flatMap(i=>Object.values(i.files).map(f=>f.h+'.bin')));for(const f of fs.readdirSync(path.join(site,'data')))if(!used.has(f))fs.unlinkSync(path.join(site,'data',f));
+ const used=new Set(ix.issues.flatMap(i=>Object.values(i.files).map(f=>f.h+'.bin')).concat(Object.values(ix.cfg||{}).map(c=>c.h+'.bin')));for(const f of fs.readdirSync(path.join(site,'data')))if(!used.has(f))fs.unlinkSync(path.join(site,'data',f));
  write(ix);console.log('added',id,Object.keys(files).length,'files')}
 else if(cmd==='stamp'){const h=createHash('sha256');for(const f of['index.html','app.css','app.js','core.js','manifest.webmanifest','weekend.webmanifest'])h.update(fs.readFileSync(path.join(site,f)));const v=h.digest('hex').slice(0,10),f=path.join(site,'sw.js');fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(/shell-[\w]+'/,`shell-${v}'`));console.log('version',v)}
-else throw Error('init, add or stamp');
+else if(cmd==='config'){const [kind,file]=a;if(!/^week(day|end)$/.test(kind)||!file)throw Error('usage: config <site> <weekday|weekend> <file.json>');
+ const ix=read(),buf=fs.readFileSync(file);JSON.parse(buf);const h=createHash('sha256').update('cfg/'+kind+'\0').update(buf).digest('hex').slice(0,24);fs.mkdirSync(path.join(site,'data'),{recursive:true});
+ const old=ix.cfg?.[kind]?.h;fs.writeFileSync(path.join(site,'data',h+'.bin'),await seal(ix.keys[kind].pub,buf,'cfg/'+kind));(ix.cfg??={})[kind]={h};
+ if(old&&old!==h&&!ix.issues.some(i=>Object.values(i.files).some(f=>f.h===old)))fs.rmSync(path.join(site,'data',old+'.bin'),{force:true});write(ix);console.log('sealed settings for',kind)}
+else throw Error('init, add, config or stamp');

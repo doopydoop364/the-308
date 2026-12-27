@@ -152,9 +152,24 @@
    "date": "2026-12-26",
    "files": {
     "index.html": {
-     "h": "5aced23abfa14bda3cedd03d",
+     "h": "fdb2e204def995097d0b05fb",
      "t": "text/html; charset=utf-8",
-     "n": 922042
+     "n": 836662
+    },
+    "video/audio/music.mp3": {
+     "h": "fae522a57289f260e31bd914",
+     "t": "audio/mpeg",
+     "n": 773895
+    },
+    "video/audio/voice.mp3": {
+     "h": "4c7b5f715be95f0be31439a5",
+     "t": "audio/mpeg",
+     "n": 773895
+    },
+    "video/index.html": {
+     "h": "650757ce0606cfbbd7c1ab81",
+     "t": "text/html; charset=utf-8",
+     "n": 120449
     }
    }
   },
@@ -185,5 +200,13 @@
     }
    }
   }
- ]
+ ],
+ "cfg": {
+  "weekday": {
+   "h": "bc2195c2585850378229803b"
+  },
+  "weekend": {
+   "h": "ceab408e6268e1f0b89ad39a"
+  }
+ }
 }

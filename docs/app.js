@@ -34,7 +34,7 @@ async function direct(i,v){const t=++turn,c=await caches.open('issues'),get=p=>c
 async function sync(){if(busy||!hasKey)return;busy=true;note='';paint();
  try{await locked(async()=>{lib=await download({hold:()=>cur?.id,
    step:i=>{note=i?'Getting '+nice(i.date)+'…':'Getting video…';paint()},
-   page:(i,changed,isNew)=>{lib[i.id]=i;if(cur?.id===i.id){cur=i;if(changed&&!isNew)stale=true}if(!cur||(!touched&&i.date>cur.date))show(i);else paint()},
+   page:(i,changed,isNew,re)=>{lib[i.id]=i;if(cur?.id===i.id){cur=i;if(re&&!touched)return show(i,view);if(changed&&!isNew||re)stale=true}if(!cur||(!touched&&i.date>cur.date))show(i);else paint()},
    video:i=>{if(cur?.id===i.id)reviveVideo()}})||lib});
   if(cur&&lib[cur.id])cur=lib[cur.id];
   for(const k of Object.keys(localStorage)){const m=/^(\d{4}-\d\d-\d\d-week\w+):/.exec(k);if(m&&!lib[m[1]])localStorage.removeItem(k)}
