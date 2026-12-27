@@ -13,6 +13,7 @@ export default {
     const out = (status, body) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+    if (url.pathname === '/health' && req.method === 'GET') { await env.DB.prepare('SELECT 1 FROM letters LIMIT 1').all(); return out(200, { ok: true }) }
     if (url.pathname !== '/letters' || req.method !== 'POST') return out(404, { error: 'not found' });
     const text = await req.text();
     if (text.length > MAX_BODY) return out(413, { error: 'too long' });
