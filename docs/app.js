@@ -31,7 +31,7 @@ async function direct(i,v){const t=++turn,c=await caches.open('issues'),get=p=>c
   if(h.includes('src="video/index.html#embed"')){const x=(await video()).replace("location.hash=='#embed'",'true').replace(/&/g,'&amp;').replace(/"/g,'&quot;');h=h.replace('src="video/index.html#embed"',()=>`srcdoc="${x}"`)}}
  if(t!==turn)return made.forEach(URL.revokeObjectURL);urls.forEach(URL.revokeObjectURL);urls=made;$('paper').srcdoc=h}
 
-async function sync(){if(busy||!hasKey)return;busy=true;note='';paint();
+async function sync(){sendLetters().catch(()=>{});if(busy||!hasKey)return;busy=true;note='';paint();
  try{await locked(async()=>{lib=await download({hold:()=>cur?.id,
    step:i=>{note=i?'Getting '+nice(i.date)+'…':'Getting video…';paint()},
    page:(i,changed,isNew,re)=>{lib[i.id]=i;if(cur?.id===i.id){cur=i;if(re&&!touched)return show(i,view);if(changed&&!isNew||re)stale=true}if(!cur||(!touched&&i.date>cur.date))show(i);else paint()},
@@ -60,7 +60,7 @@ $('aon').onclick=async()=>{try{if(await Notification.requestPermission()!=='gran
 $('acopy').onclick=async()=>{try{await navigator.clipboard.writeText($('code2').value);$('amsg').textContent='Copied.'}catch{$('code2').select();$('amsg').textContent='Select the code and copy it.'}};
 
 /* ---- events ---- */
-addEventListener('message',e=>{if(e.origin!==location.origin)return;if(e.data==='touched')touched=true;if(e.data==='video'&&cur&&hasVideo(cur))show(cur,'video')});
+addEventListener('message',e=>{if(e.origin!==location.origin)return;if(e.data?.t==='letter'&&e.source){const src=e.source,id=e.data.rec?.id;queueLetter(e.data.rec).then(state=>src.postMessage({t:'letter-state',id,state},location.origin)).catch(()=>src.postMessage({t:'letter-state',id,state:'queued'},location.origin));return}if(e.data==='touched')touched=true;if(e.data==='video'&&cur&&hasVideo(cur))show(cur,'video')});
 $('issues').onchange=e=>{touched=true;show(lib[e.target.value])};
 $('video').onclick=()=>show(cur,view==='video'?'page':'video');
 for(const b of document.querySelectorAll('nav [data-k]'))b.onclick=()=>{touched=true;const i=list(b.dataset.k)[0];if(i&&!(cur?.kind===b.dataset.k&&view==='page'&&cur.id===i.id))show(i)};

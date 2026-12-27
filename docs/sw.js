@@ -1,6 +1,6 @@
 /* Keeps the app and every saved issue working with no connection. */
 importScripts('core.js');
-const SHELL='shell-0f47940984', FILES=['./','app.css','app.js','core.js','manifest.webmanifest','weekend.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const SHELL='shell-dda6501906', FILES=['./','app.css','app.js','core.js','manifest.webmanifest','weekend.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 const SCOPE=BASE;
 self.addEventListener('install',e=>e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('shell-')&&n!==SHELL).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
@@ -19,5 +19,5 @@ async function issue(req,url){const r=await(await caches.open('issues')).match(u
 // iPhones cancel background access if a notification isn't shown right away, so show it first, then download.
 self.addEventListener('push',e=>e.waitUntil(Promise.all([
  self.registration.showNotification('New from The 3:08',{body:'Saving it for offline reading.',icon:'icon-192.png',tag:'308'}),
- locked(()=>download()).catch(()=>{}).then(async()=>{for(const c of await self.clients.matchAll({type:'window'}))c.postMessage('saved')})])));
+ locked(()=>download()).catch(()=>{}).then(()=>sendLetters().catch(()=>{})).then(async()=>{for(const c of await self.clients.matchAll({type:'window'}))c.postMessage('saved')})])));
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window'}).then(c=>{const w=c.find(x=>x.url.startsWith(SCOPE)&&x.frameType==='top-level');return w?w.focus():self.clients.openWindow(SCOPE)}))});

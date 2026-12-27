@@ -1,0 +1,13 @@
+name = "the-308-letters"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "the-308-letters"
+database_id = "SET-WHEN-CREATED"
+
+[vars]
+WEEKDAY_KEY_SHA256 = "SET-WHEN-CREATED"
+WEEKEND_KEY_SHA256 = "SET-WHEN-CREATED"
