@@ -12,6 +12,18 @@
  },
  "issues": [
   {
+   "id": "2026-12-30-weekday",
+   "kind": "weekday",
+   "date": "2026-12-30",
+   "files": {
+    "index.html": {
+     "h": "78afd7f109c95230d3a67e63",
+     "t": "text/html; charset=utf-8",
+     "n": 52021
+    }
+   }
+  },
+  {
    "id": "2026-12-29-weekday",
    "kind": "weekday",
    "date": "2026-12-29",
@@ -116,33 +128,6 @@
      "h": "d8628538a4e0bf421c32ef18",
      "t": "text/html; charset=utf-8",
      "n": 48088
-    }
-   }
-  },
-  {
-   "id": "2026-12-23-weekday",
-   "kind": "weekday",
-   "date": "2026-12-23",
-   "files": {
-    "index.html": {
-     "h": "527e69c45d9f8a0d3b0fd97d",
-     "t": "text/html; charset=utf-8",
-     "n": 47430
-    },
-    "video/audio/music.mp3": {
-     "h": "5f0b5d9a1b975a8f9930b2ac",
-     "t": "audio/mpeg",
-     "n": 581007
-    },
-    "video/audio/voice.mp3": {
-     "h": "beb44d2316d056c077cd4312",
-     "t": "audio/mpeg",
-     "n": 581007
-    },
-    "video/index.html": {
-     "h": "29d22196f9206e2b569439cb",
-     "t": "text/html; charset=utf-8",
-     "n": 48864
     }
    }
   },
