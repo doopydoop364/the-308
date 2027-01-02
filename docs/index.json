@@ -132,6 +132,33 @@
    }
   },
   {
+   "id": "2027-01-02-weekend",
+   "kind": "weekend",
+   "date": "2027-01-02",
+   "files": {
+    "index.html": {
+     "h": "b9e7bb57b9d7b773ead2b184",
+     "t": "text/html; charset=utf-8",
+     "n": 1040971
+    },
+    "video/audio/music.mp3": {
+     "h": "8c2406f4d9baed38f3b0310d",
+     "t": "audio/mpeg",
+     "n": 988517
+    },
+    "video/audio/voice.mp3": {
+     "h": "0d50620c01d9d8a8aca646a3",
+     "t": "audio/mpeg",
+     "n": 988517
+    },
+    "video/index.html": {
+     "h": "f90ce6bec7d6c49f12a91b3b",
+     "t": "text/html; charset=utf-8",
+     "n": 124799
+    }
+   }
+  },
+  {
    "id": "2026-12-26-weekend",
    "kind": "weekend",
    "date": "2026-12-26",
